@@ -1,0 +1,39 @@
+<div class="container p-5 flex justify-between items-center font-inter h-24">
+  <div>
+    <img src="logo.png" alt="Logo" class="w-20" />
+  </div>
+
+  <div>
+    <ul class="flex justify-center items-center gap-3">
+      <li
+        class="flex items-center h-full cursor-pointer"
+        routerLink=""
+        routerLinkActive="text-red-600"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Organization
+      </li>
+      <li
+        class="flex items-center h-full cursor-pointer"
+        routerLink="accomplishments"
+        routerLinkActive="text-red-600"
+      >
+        Accomplishments
+      </li>
+      <li
+        class="flex items-center h-full cursor-pointer"
+        routerLink="sponsor"
+        routerLinkActive="text-red-600"
+      >
+        Sponsor
+      </li>
+      <li
+        class="flex items-center h-full cursor-pointer"
+        routerLink="team"
+        routerLinkActive="text-red-600"
+      >
+        Team
+      </li>
+    </ul>
+  </div>
+</div>
