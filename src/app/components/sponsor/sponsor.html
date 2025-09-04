@@ -1,1 +1,37 @@
-<p>sponsor works!</p>
+<section id="sponsors" class="px-4 py-12 lg:py-20 font-inter text-neutral-900 bg-white">
+  <div class="container mx-auto text-center space-y-12">
+    <h2 class="text-4xl lg:text-6xl font-bold">Sponsors & Partners</h2>
+
+    <div class="max-w-4xl mx-auto space-y-12">
+      <p class="text-lg leading-relaxed">
+        We're grateful for the support of our sponsors and partners who make our Formula Student
+        journey possible.
+      </p>
+
+      @for (package of sponsorsData(); track package.id) {
+      <div class="space-y-10">
+        <div class="text-3xl md:text-4xl lg:text-5xl font-bold">
+          {{ package.name }}
+        </div>
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6"
+        >
+          @for (sponsor of package.sponsors; track sponsor.id) {
+          <div
+            class="group p-4 bg-slate-800/30 rounded-lg border border-slate-700/50 hover:border-red-500/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-red-500/10"
+          >
+            <a [href]="sponsor.pageURL" target="_blank" rel="noopener noreferrer">
+              <img
+                [src]="'https://tracers.runasp.net/' + sponsor.logoImage"
+                alt="Sponsor Logo"
+                class="w-full h-20 object-contain transition-all duration-300 group-hover:scale-105"
+              />
+            </a>
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</section>
