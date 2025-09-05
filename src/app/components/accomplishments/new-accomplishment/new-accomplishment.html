@@ -1,0 +1,231 @@
+<!-- Modal Overlay -->
+<div class="fixed inset-0 bg-neutral-400 flex justify-center items-center font-inter p-4">
+  <div
+    class="bg-white max-w-3xl w-full max-h-[90vh] sm:max-h-[85vh] shadow-lg rounded-md overflow-y-auto"
+  >
+    <!-- Header Section -->
+    <div class="flex justify-between items-center p-4 sm:p-6 border-b">
+      <h2 class="text-lg sm:text-2xl font-semibold text-gray-800">
+        {{ mode() == 'edit' ? 'Edit Accomplishment' : 'Create New Accomplishment' }}
+      </h2>
+      <button (click)="onCancel()" class="text-gray-500 hover:text-gray-700 p-1">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Form Content -->
+    <form #accomplishmentForm="ngForm" class="p-4 sm:p-6">
+      <div class="space-y-4 sm:space-y-6">
+        <!-- Image Upload Area -->
+        <div class="space-y-2">
+          <label class="text-sm text-gray-700 block font-medium">
+            Event Image <span class="text-red-500">*</span>
+          </label>
+          <div
+            class="border-2 border-dashed border-gray-300 hover:border-gray-400 transition-colors p-4 sm:p-6 text-center rounded-md"
+          >
+            <input
+              type="file"
+              id="imageFile"
+              class="hidden"
+              accept="image/*"
+              (change)="onImageInput($event)"
+            />
+            <label for="imageFile" class="cursor-pointer block">
+              @if(currentImage()){
+              <div class="space-y-2 sm:space-y-3">
+                <img
+                  [src]="currentImage()"
+                  alt="Event Image Preview"
+                  class="mx-auto h-32 sm:h-40 w-auto object-contain rounded-md"
+                />
+                <p class="text-xs sm:text-sm text-blue-600 font-medium">Click to change image</p>
+              </div>
+              } @else {
+              <div class="space-y-2 sm:space-y-3">
+                <div class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-full h-full">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs sm:text-sm font-medium text-gray-700">Upload event image</p>
+                </div>
+              </div>
+              }
+            </label>
+          </div>
+        </div>
+
+        <!-- Form Fields Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <!-- Event Name -->
+          <div class="space-y-2 lg:col-span-2">
+            <label class="block text-sm font-medium text-gray-700">
+              Event Name <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="eventName"
+              #eventName="ngModel"
+              [(ngModel)]="formData().name"
+              required
+              class="w-full p-2.5 sm:p-3 border rounded-md focus:outline-none focus:ring-0 focus:border-blue-500 text-sm sm:text-base placeholder:text-xs placeholder:text-gray-400"
+              [class.border-gray-300]="eventName.valid || eventName.untouched"
+              [class.border-red-500]="eventName.invalid && eventName.touched"
+              placeholder="Enter event name"
+            />
+            @if (eventName.invalid && eventName.touched) {
+            <p class="text-red-500 text-xs sm:text-sm">Event name is required</p>
+            }
+          </div>
+
+          <!-- Location -->
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-700">
+              Location <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="location"
+              #location="ngModel"
+              [(ngModel)]="formData().location"
+              required
+              class="w-full p-2.5 sm:p-3 border rounded-md focus:outline-none focus:ring-0 focus:border-blue-500 text-sm sm:text-base placeholder:text-xs placeholder:text-gray-400"
+              [class.border-gray-300]="location.valid || location.untouched"
+              [class.border-red-500]="location.invalid && location.touched"
+              placeholder="e.g., Silverstone, UK"
+            />
+            @if (location.invalid && location.touched) {
+            <p class="text-red-500 text-xs sm:text-sm">Location is required</p>
+            }
+          </div>
+
+          <!-- Date -->
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-700">
+              Event Date <span class="text-red-500">*</span>
+            </label>
+            <input
+              title="eventDate"
+              type="date"
+              name="eventDate"
+              #eventDate="ngModel"
+              [(ngModel)]="formData().date"
+              required
+              class="w-full p-2.5 sm:p-3 border rounded-md focus:outline-none focus:ring-0 focus:border-blue-500 text-sm sm:text-base placeholder:text-sm"
+              [class.border-gray-300]="eventDate.valid || eventDate.untouched"
+              [class.border-red-500]="eventDate.invalid && eventDate.touched"
+            />
+            @if (eventDate.invalid && eventDate.touched) {
+            <p class="text-red-500 text-xs sm:text-sm">Event date is required</p>
+            }
+          </div>
+
+          <!-- Rank -->
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-700">
+              Rank Achieved <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="number"
+              name="rank"
+              #rank="ngModel"
+              [(ngModel)]="formData().rank"
+              required
+              class="w-full p-2.5 sm:p-3 border rounded-md focus:outline-none focus:ring-0 focus:border-blue-500 text-sm sm:text-base placeholder:text-xs placeholder:text-gray-400"
+              [class.border-gray-300]="rank.valid || rank.untouched"
+              [class.border-red-500]="rank.invalid && rank.touched"
+              placeholder="e.g., 1, 2, 3"
+              min="1"
+            />
+            @if (rank.invalid && rank.touched) {
+            <p class="text-red-500 text-xs sm:text-sm">Rank is required and the min rank is 1.</p>
+            }
+          </div>
+
+          <!-- Best Rank Category -->
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-700">
+              Category <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="category"
+              #category="ngModel"
+              [(ngModel)]="formData().bestRankCategory"
+              required
+              class="w-full p-2.5 sm:p-3 border rounded-md focus:outline-none focus:ring-0 focus:border-blue-500 text-sm sm:text-base placeholder:text-xs placeholder:text-gray-400"
+              [class.border-gray-300]="category.valid || category.untouched"
+              [class.border-red-500]="category.invalid && category.touched"
+              placeholder="e.g., Project Management Event"
+            />
+            @if (category.invalid && category.touched) {
+            <p class="text-red-500 text-xs sm:text-sm">Category is required</p>
+            }
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-gray-700">
+            Description <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            name="description"
+            #description="ngModel"
+            [(ngModel)]="formData().description"
+            required
+            rows="4"
+            class="w-full p-2.5 sm:p-3 border rounded-md focus:outline-none focus:ring-0 focus:border-blue-500 text-sm sm:text-base placeholder:text-xs placeholder:text-gray-400"
+            [class.border-gray-300]="description.valid || description.untouched"
+            [class.border-red-500]="description.invalid && description.touched"
+            placeholder="Describe the event and achievement..."
+          ></textarea>
+          @if (description.invalid && description.touched) {
+          <p class="text-red-500 text-xs sm:text-sm">Description is required</p>
+          }
+        </div>
+      </div>
+    </form>
+
+    <!-- Action Buttons -->
+    <div
+      class="flex flex-col sm:flex-row justify-end items-stretch sm:items-center gap-3 bg-gray-50 p-4 sm:p-6 rounded-b-md border-t"
+    >
+      <button
+        type="button"
+        class="px-4 sm:px-6 py-2.5 sm:py-3 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium transition-colors text-sm sm:text-base order-2 sm:order-1"
+        (click)="onCancel()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 rounded-md text-white hover:bg-blue-700 font-medium transition-colors disabled:bg-gray-400 flex items-center justify-center gap-2 text-sm sm:text-base order-1 sm:order-2"
+        (click)="onSave()"
+        [disabled]="!accomplishmentForm.valid || isLoading() || (mode() == 'edit' && !hasChanges())"
+      >
+        @if (isLoading()) {
+        <div
+          class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+        ></div>
+        }
+        {{ mode() == 'edit' ? 'Update Accomplishment' : 'Create Accomplishment' }}
+      </button>
+    </div>
+  </div>
+</div>

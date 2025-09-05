@@ -1,0 +1,149 @@
+<div class="fixed inset-0 bg-neutral-400 flex justify-center items-center font-inter p-4">
+  <div
+    class="bg-white max-w-2xl w-full max-h-[90vh] sm:max-h-[85vh] shadow-lg rounded-md overflow-y-auto"
+  >
+    <!-- Header Section -->
+    <div class="flex justify-between items-center p-4 sm:p-6 border-b">
+      <h2 class="text-lg sm:text-2xl font-semibold text-gray-800">
+        {{ mode() == 'edit' ? 'Edit Sponsor Details' : 'Create New Sponsor' }}
+      </h2>
+      <button class="text-gray-500 hover:text-gray-700 p-1" (click)="onCancel()">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Form Content -->
+    <form #sponsorForm="ngForm" class="p-4 sm:p-6">
+      <div class="space-y-4 sm:space-y-6">
+        <!-- Logo Upload Area -->
+        <div class="space-y-2">
+          <label class="text-sm text-gray-700 block font-medium">
+            Company Logo <span class="text-red-500">*</span>
+          </label>
+
+          <div
+            class="border-2 border-dashed border-gray-300 hover:border-gray-400 transition-colors p-4 sm:p-6 text-center rounded-md"
+          >
+            <input
+              type="file"
+              id="logoFile"
+              class="hidden"
+              accept="image/*"
+              (change)="onImageInput($event)"
+            />
+            <label for="logoFile" class="cursor-pointer block">
+              @if(currentLogo()){
+              <div class="space-y-2 sm:space-y-3">
+                <img
+                  [src]="currentLogo()"
+                  alt="Logo Preview"
+                  class="mx-auto h-16 sm:h-24 w-auto object-contain"
+                />
+                <p class="text-xs sm:text-sm text-blue-600 font-medium">Click to change Logo</p>
+              </div>
+              } @else {
+              <div class="space-y-2 sm:space-y-3">
+                <div class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-full h-full">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                    />
+                  </svg>
+                </div>
+
+                <div>
+                  <p class="text-xs sm:text-sm font-medium text-gray-700">Upload company logo</p>
+                </div>
+              </div>
+              }
+            </label>
+          </div>
+        </div>
+
+        <!-- Website Url -->
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-gray-700">
+            Website URL <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="url"
+            name="websiteUrl"
+            #websiteUrl="ngModel"
+            [(ngModel)]="formData().pageURL"
+            required
+            class="w-full p-2.5 sm:p-3 border rounded-md focus:outline-none placeholder:text-sm placeholder:text-gray-500 text-sm sm:text-base"
+            [class.border-gray-300]="websiteUrl.valid || websiteUrl.untouched"
+            [class.border-red-500]="websiteUrl.invalid && websiteUrl.touched"
+            placeholder="https://example.com"
+          />
+          @if (websiteUrl.invalid && websiteUrl.touched) {
+          <p class="text-red-500 text-xs sm:text-sm">Valid website URL is required</p>
+          }
+        </div>
+
+        <!-- Select Category -->
+        <div class="space-y-2">
+          <label class="text-sm text-gray-700 font-medium block">
+            Sponsorship Package <span class="text-red-500">*</span>
+          </label>
+
+          <select
+            title="category"
+            name="category"
+            #category="ngModel"
+            [(ngModel)]="formData().sponsorshipCategoryId"
+            required
+            class="w-full p-2.5 sm:p-3 border focus:outline-none rounded-md text-sm sm:text-base"
+            [class.border-gray-300]="category.valid || category.untouched"
+            [class.border-red-500]="category.invalid && category.touched"
+          >
+            <option value="">Select Sponsorship Package</option>
+            @for (package of SponsorshipCategories(); track package.id) {
+            <option [value]="package.id">{{ package.name }}</option>
+            }
+          </select>
+
+          @if(category.invalid && category.touched){
+          <p class="text-xs sm:text-sm text-red-500">Please select a sponsorship package</p>
+          }
+        </div>
+      </div>
+    </form>
+
+    <div
+      class="flex flex-col sm:flex-row justify-end items-stretch sm:items-center gap-3 bg-gray-50 p-4 sm:p-6 rounded-b-md border-t"
+    >
+      <button
+        type="button"
+        class="px-4 sm:px-6 py-2.5 sm:py-3 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium transition-colors text-sm sm:text-base order-2 sm:order-1"
+        (click)="onCancel()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 rounded-md text-white hover:bg-blue-700 font-medium transition-colors disabled:bg-gray-400 flex items-center justify-center gap-2 text-sm sm:text-base order-1 sm:order-2"
+        (click)="onSave()"
+        [disabled]="!sponsorForm.valid || isLoading() || (mode() == 'edit' && !hasChanges())"
+      >
+        @if (isLoading()) {
+        <div
+          class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+        ></div>
+        }
+        {{ mode() == 'edit' ? 'Update Sponsor' : 'Create Sponsor' }}
+      </button>
+    </div>
+  </div>
+</div>

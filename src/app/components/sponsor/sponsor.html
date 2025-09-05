@@ -1,37 +1,106 @@
-<section id="sponsors" class="px-4 py-12 lg:py-20 font-inter text-neutral-900 bg-white">
-  <div class="container mx-auto text-center space-y-12">
-    <h2 class="text-4xl lg:text-6xl font-bold">Sponsors & Partners</h2>
+<div class="container mx-auto p-6 space-y-10 font-inter">
+  <h1 class="text-3xl lg:text-4xl font-medium text-center mb-8 font-roboto">
+    Sponsors & Partners Dashboard
+  </h1>
 
-    <div class="max-w-4xl mx-auto space-y-12">
-      <p class="text-lg leading-relaxed">
-        We're grateful for the support of our sponsors and partners who make our Formula Student
-        journey possible.
-      </p>
+  <!-- Notification Component -->
+  <app-notification></app-notification>
 
-      @for (package of sponsorsData(); track package.id) {
-      <div class="space-y-10">
-        <div class="text-3xl md:text-4xl lg:text-5xl font-bold">
-          {{ package.name }}
-        </div>
-        <div
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6"
-        >
-          @for (sponsor of package.sponsors; track sponsor.id) {
-          <div
-            class="group p-4 bg-slate-800/30 rounded-lg border border-slate-700/50 hover:border-red-500/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-red-500/10"
-          >
-            <a [href]="sponsor.pageURL" target="_blank" rel="noopener noreferrer">
-              <img
-                [src]="'https://tracers.runasp.net/' + sponsor.logoImage"
-                alt="Sponsor Logo"
-                class="w-full h-20 object-contain transition-all duration-300 group-hover:scale-105"
-              />
-            </a>
-          </div>
-          }
-        </div>
-      </div>
-      }
+  <!-- Add New Sponsor Button -->
+  <div class="flex justify-end mb-6">
+    <button
+      (click)="openAddModal()"
+      class="bg-red-700 hover:bg-red-800 text-white px-6 py-3 rounded-md font-medium transition-colors duration-200 flex items-center gap-2"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+        />
+      </svg>
+      Add New Sponsor
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+  <div class="flex justify-center items-center min-h-96">
+    <div class="text-center">
+      <div
+        class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mb-4"
+      ></div>
+      <p class="text-gray-600 text-lg">Loading sponsors data...</p>
     </div>
   </div>
-</section>
+  }
+
+  <!-- Sponsors Section -->
+  @if (!isLoading()) {
+  <div class="space-y-10">
+    @for (package of sponsorsData(); track package.id) { @if (package.sponsors.length) {
+    <div class="bg-white rounded-md shadow p-6 space-y-6">
+      <h2 class="text-2xl font-semibold text-gray-800 border-b pb-2">
+        {{ package.name }}
+      </h2>
+
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
+      >
+        @for (sponsor of package.sponsors; track sponsor.id) {
+        <div
+          class="group relative border border-gray-200 rounded-md p-4 hover:shadow-md transition-shadow duration-200 bg-gray-400"
+        >
+          <!-- Action Buttons -->
+          <div
+            class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex gap-1"
+          >
+            <button
+              (click)="openEditModal(sponsor)"
+              class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-md transition-colors duration-200"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                <path
+                  d="M2.5 14.5L14 3c.28-.28.72-.28 1 0l2 2c.28.28.28.72 0 1L6.5 17.5c-.13.13-.3.2-.48.23L2 18l.27-4.02c.03-.18.1-.35.23-.48z"
+                />
+                <path d="M15 5l-2-2M4 16l1-1" />
+              </svg>
+            </button>
+            <button
+              (click)="DeleteSponsor(sponsor.id)"
+              class="p-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-md transition-colors duration-200"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                <path
+                  d="M8 3V2c0-.55.45-1 1-1h2c.55 0 1 .45 1 1v1h4c.55 0 1 .45 1 1s-.45 1-1 1h-1v11c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V5H3c-.55 0-1-.45-1-1s.45-1 1-1h4z"
+                />
+                <path d="M7 7v8M10 7v8M13 7v8" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Logo Container -->
+          <div class="flex items-center justify-center h-24 mb-3">
+            <img
+              [src]="'https://tracers.runasp.net/' + sponsor.logoImage"
+              alt="Sponsor Logo"
+              class="max-w-full max-h-full object-contain"
+            />
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    } }
+  </div>
+  } @if (showModal()) {
+  <app-new-sponsor
+    [mode]="modalMode()"
+    [sponsorData]="selectedSponsor()"
+    (cancel)="closeModal()"
+    (done)="onOperationDone()"
+    (error)="onOperationError($event)"
+  ></app-new-sponsor>
+  }
+</div>
