@@ -1,0 +1,98 @@
+/* Team Dashboard Styles */
+.team-dashboard {
+  min-height: 100vh;
+  background-color: #f8fafc;
+}
+
+/* Loading spinner styles */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Card hover effects */
+.team-dashboard .bg-white {
+  transition: shadow 0.3s ease;
+}
+
+.team-dashboard .bg-white:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Button animations */
+.team-dashboard button {
+  transition: all 0.2s ease;
+}
+
+.team-dashboard button:hover {
+  transform: translateY(-1px);
+}
+
+/* Form focus states */
+.team-dashboard input:focus,
+.team-dashboard textarea:focus,
+.team-dashboard select:focus {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Member card styling */
+.team-dashboard .border-gray-200 {
+  transition: border-color 0.2s ease;
+}
+
+.team-dashboard .border-gray-200:hover {
+  border-color: #cbd5e0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .team-dashboard .container {
+    padding: 1rem;
+  }
+
+  .team-dashboard h1 {
+    font-size: 1.875rem;
+  }
+
+  .team-dashboard h2 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Loading states */
+.team-dashboard .loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Empty state styling */
+.team-dashboard .text-gray-500 {
+  font-style: italic;
+}
+
+/* Badge styles for roles */
+.team-dashboard .role-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 0.375rem;
+}
+
+.role-badge.leader {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.role-badge.head {
+  background-color: #ede9fe;
+  color: #7c3aed;
+}
