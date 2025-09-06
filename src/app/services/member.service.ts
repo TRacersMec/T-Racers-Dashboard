@@ -46,16 +46,6 @@ export class MemberService {
     throw new Error('Not implemented yet');
   }
 
-  // Helper methods for UI logic
-
-  getUnassignedMembers() {
-    return this.getAllMembersWithDetails().subscribe({
-      next: (data) => {
-        data.filter((member) => member.teamId === null);
-      },
-    });
-  }
-
   // TODO: Implement - Get members by team ID
   getMembersByTeamId(teamId: number): Observable<Member[]> {
     // Filter members by teamId

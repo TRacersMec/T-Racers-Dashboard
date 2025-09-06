@@ -15,7 +15,7 @@
         <h2 class="text-2xl font-semibold text-gray-800">Positions Management</h2>
         <button
           (click)="togglePositionForm()"
-          class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-md transition-colors"
+          class="bg-red-700 hover:bg-red-800 text-white px-2 py-1 lg:px-4 lg:py-2 rounded-md transition-colors"
         >
           {{ showPositionForm ? 'Cancel' : 'Add Position' }}
         </button>
@@ -81,11 +81,11 @@
   <!-- TEAMS SECTION -->
   <div class="mb-12">
     <div class="bg-white rounded-lg shadow-md p-6">
-      <div class="flex justify-between items-center mb-6">
+      <div class="flex justify-between items-center gap-1 mb-6">
         <h2 class="text-2xl font-semibold text-gray-800">Teams Management</h2>
         <button
           (click)="toggleTeamForm()"
-          class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-md transition-colors"
+          class="bg-red-700 hover:bg-red-800 text-white px-2 py-1 lg:px-4 lg:py-2 rounded-md transition-colors"
         >
           {{ showTeamForm ? 'Cancel' : 'Add Team' }}
         </button>
@@ -198,19 +198,22 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         @for (team of teams; track team.id) {
         <div class="border border-gray-300 rounded-lg shadow p-6 bg-neutral-50">
-          <div class="flex justify-between items-start mb-4">
-            <div>
+          <div class="mb-4 flex flex-col gap-3">
+            <div class="flex justify-between items-center">
               <h3 class="text-xl font-semibold text-gray-800">{{ team.name }}</h3>
-              <p class="text-gray-600 mt-2">{{ team.description }}</p>
+              <div class="flex gap-2 font-medium">
+                <button (click)="editTeam(team)" class="text-blue-500 hover:text-blue-700 text-sm">
+                  Edit
+                </button>
+                <button
+                  (click)="deleteTeam(team.id)"
+                  class="text-red-500 hover:text-red-700 text-sm"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
-            <div class="flex gap-2 font-medium">
-              <button (click)="editTeam(team)" class="text-blue-500 hover:text-blue-700 text-sm">
-                Edit
-              </button>
-              <button (click)="deleteTeam(team.id)" class="text-red-500 hover:text-red-700 text-sm">
-                Delete
-              </button>
-            </div>
+            <p class="text-gray-600 mt-2 w-full">{{ team.description }}</p>
           </div>
 
           <!-- Team Leadership Info -->
@@ -263,7 +266,7 @@
         </div>
         <button
           (click)="toggleMemberForm()"
-          class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-md transition-colors"
+          class="bg-red-700 hover:bg-red-800 text-white px-2 py-1 lg:px-4 lg:py-2 rounded-md transition-colors"
         >
           {{ showMemberForm ? 'Cancel' : 'Add Member' }}
         </button>
@@ -511,7 +514,7 @@
                 />
                 <div>
                   <h4 class="font-medium text-gray-800">{{ member.name }}</h4>
-                  <p class="text-sm text-gray-500">{{ member.email }}</p>
+                  <p class="text-xs sm:text-sm text-gray-500">{{ member.email }}</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 mt-2">
@@ -530,7 +533,7 @@
                 }
               </div>
 
-              <div class="flex justify-between items-center mt-3">
+              <div class="flex justify-between items-center mt-8">
                 @if (member.linkedInURL) {
                 <a
                   [href]="member.linkedInURL"
@@ -573,11 +576,13 @@
   <!-- UNASSIGNED MEMBERS SECTION -->
   <div class="mb-12">
     <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-orange-500">
-      <div class="flex justify-between items-center mb-6">
+      <div
+        class="flex flex-col sm:flex-row justify-between items-center sm:items-center gap-2 sm:gap-0 mb-4 sm:mb-6"
+      >
         <div>
-          <h2 class="text-2xl font-semibold text-gray-800 flex items-center gap-2">
+          <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2 mb-1 sm:mb-0">
             <svg
-              class="w-6 h-6 text-orange-500"
+              class="w-5 h-5 sm:w-6 sm:h-6 text-orange-500 flex-shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -589,11 +594,15 @@
                 d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"
               ></path>
             </svg>
-            Unassigned Members
+            <span>Unassigned Members</span>
           </h2>
-          <p class="text-sm text-orange-600">Members who are not yet assigned to any team</p>
+          <p class="text-sm text-orange-600 max-w-xs">
+            Members who are not yet assigned to any team
+          </p>
         </div>
-        <div class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">
+        <div
+          class="bg-orange-100 text-orange-800 px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap mt-1 sm:mt-0"
+        >
           {{ unassignedMembers.length }} Unassigned
         </div>
       </div>
