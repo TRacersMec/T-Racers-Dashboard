@@ -295,6 +295,20 @@ export class Team implements OnInit {
     this.unassignedMembers = allMembers.filter((member) => member.teamId === null);
   }
 
+  // Helper method to group assigned members by teams
+  getGroupedMembersByTeam(): { team: TeamModel; members: Member[] }[] {
+    const grouped: { team: TeamModel; members: Member[] }[] = [];
+
+    for (const team of this.teams) {
+      const teamMembers = this.members.filter((member) => member.teamId === team.id);
+      if (teamMembers.length > 0) {
+        grouped.push({ team, members: teamMembers });
+      }
+    }
+
+    return grouped;
+  }
+
   createMember(): void {
     if (!this.selectedMemberFile) {
       this.notification.trigger('Please select an image file', 'error');
@@ -347,20 +361,38 @@ export class Team implements OnInit {
       console.log(k, v);
     }
 
-    // Call the service to create member
-    this.memberService.createMember(formData as any).subscribe({
-      next: (member) => {
-        this.notification.trigger('Member created successfully!', 'success');
-        this.loadAllMembers();
-        this.loadAllTeams();
-        this.resetMemberForm();
-        this.showMemberForm = false;
-      },
-      error: (error) => {
-        console.error('Error creating member:', error);
-        this.notification.trigger('Failed to create member. Please try again.', 'error');
-      },
-    });
+    if (this.editingMember) {
+      // Call the service to update member
+      this.memberService.updateMember(this.editingMember.id, formData as any).subscribe({
+        next: (member) => {
+          this.notification.trigger('Member Updated successfully!', 'success');
+          this.editingMember = null;
+          this.loadAllMembers();
+          this.loadAllTeams();
+          this.resetMemberForm();
+          this.showMemberForm = false;
+        },
+        error: (error) => {
+          console.error('Error creating member:', error);
+          this.notification.trigger('Failed to update member. Please try again.', 'error');
+        },
+      });
+    } else {
+      // Call the service to create member
+      this.memberService.createMember(formData as any).subscribe({
+        next: (member) => {
+          this.notification.trigger('Member created successfully!', 'success');
+          this.loadAllMembers();
+          this.loadAllTeams();
+          this.resetMemberForm();
+          this.showMemberForm = false;
+        },
+        error: (error) => {
+          console.error('Error creating member:', error);
+          this.notification.trigger('Failed to create member. Please try again.', 'error');
+        },
+      });
+    }
   }
 
   onMemberImageInput(event: Event): void {

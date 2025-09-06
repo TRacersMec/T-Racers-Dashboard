@@ -491,65 +491,77 @@
         <span class="ml-3 text-gray-600">Loading members...</span>
       </div>
       } @if (!membersLoading) {
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        @for (member of members; track member.id) {
-        <div class="border border-gray-200 rounded-md p-4">
-          <div class="flex items-center space-x-3 mb-3">
-            <img
-              [src]="'https://tracers.runasp.net/' + member.image"
-              alt="Member Image"
-              class="w-10 h-10 rounded-full object-cover"
-            />
-            <div>
-              <h4 class="font-medium text-gray-800">{{ member.name }}</h4>
-              <p class="text-sm text-gray-500">{{ member.email }}</p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 mt-2">
-            @if (member.leaderId === null && member.teamId) {
-            <span class="px-2 py-1 text-xs font-medium text-white bg-red-600 rounded-full">
-              Team Leader
-            </span>
-            } @if (member.teamId) {
-            <span class="px-2 py-1 text-xs font-medium text-white bg-blue-600 rounded-full">
-              {{ getTeamName(member.teamId) }}
-            </span>
-            } @if (member.position) {
-            <span class="px-2 py-1 text-xs font-medium text-white bg-slate-800 rounded-full">
-              {{ member.position.name }}
-            </span>
-            }
-          </div>
+      <div class="space-y-8">
+        @for (teamGroup of getGroupedMembersByTeam(); track teamGroup.team.id) {
+        <!-- Team Header -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
+            {{ teamGroup.team.name }} ({{ teamGroup.members.length }} members)
+          </h3>
 
-          <div class="flex justify-between items-center mt-3">
-            @if (member.linkedInURL) {
-            <a
-              [href]="member.linkedInURL"
-              target="_blank"
-              class="text-blue-500 hover:text-blue-700 text-sm"
-            >
-              LinkedIn
-            </a>
-            }
-            <div class="flex gap-2">
-              <button
-                (click)="editMember(member)"
-                class="text-blue-500 hover:text-blue-700 text-sm"
-              >
-                Edit
-              </button>
-              <button
-                (click)="deleteMember(member.id)"
-                class="text-red-500 hover:text-red-700 text-sm"
-              >
-                Delete
-              </button>
+          <!-- Team Members Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            @for (member of teamGroup.members; track member.id) {
+            <div class="border border-gray-200 rounded-md p-4">
+              <div class="flex items-center space-x-3 mb-3">
+                <img
+                  [src]="'https://tracers.runasp.net/' + member.image"
+                  alt="Member Image"
+                  class="w-10 h-10 rounded-full object-cover"
+                />
+                <div>
+                  <h4 class="font-medium text-gray-800">{{ member.name }}</h4>
+                  <p class="text-sm text-gray-500">{{ member.email }}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                @if (member.leaderId === null && member.teamId) {
+                <span class="px-2 py-1 text-xs font-medium text-white bg-red-600 rounded-full">
+                  Team Leader
+                </span>
+                } @if (member.teamId) {
+                <span class="px-2 py-1 text-xs font-medium text-white bg-blue-600 rounded-full">
+                  {{ getTeamName(member.teamId) }}
+                </span>
+                } @if (member.position) {
+                <span class="px-2 py-1 text-xs font-medium text-white bg-slate-800 rounded-full">
+                  {{ member.position.name }}
+                </span>
+                }
+              </div>
+
+              <div class="flex justify-between items-center mt-3">
+                @if (member.linkedInURL) {
+                <a
+                  [href]="member.linkedInURL"
+                  target="_blank"
+                  class="text-blue-500 hover:text-blue-700 text-sm"
+                >
+                  LinkedIn
+                </a>
+                }
+                <div class="flex gap-2">
+                  <button
+                    (click)="editMember(member)"
+                    class="text-blue-500 hover:text-blue-700 text-sm"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    (click)="deleteMember(member.id)"
+                    class="text-red-500 hover:text-red-700 text-sm"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
             </div>
+            }
           </div>
         </div>
         } @empty {
         <!-- Empty state -->
-        <div class="col-span-full text-center py-8 text-gray-500">
+        <div class="text-center py-8 text-gray-500">
           No assigned members yet. Members will appear here once they are assigned to teams.
         </div>
         }
