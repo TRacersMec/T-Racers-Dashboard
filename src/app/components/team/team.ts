@@ -12,6 +12,7 @@ import { PositionService } from '../../services/position.service';
 import { MemberService } from '../../services/member.service';
 import { TeamService } from '../../services/team.service';
 import { NotificationComponent } from '../shared/notification';
+import { ConfirmationDialogComponent } from '../shared/confirmation-dialog';
 import {
   Position,
   Member,
@@ -23,12 +24,25 @@ import {
 
 @Component({
   selector: 'app-team',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, NotificationComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NotificationComponent,
+    ConfirmationDialogComponent,
+  ],
   templateUrl: './team.html',
   styleUrl: './team.css',
 })
 export class Team implements OnInit {
   @ViewChild(NotificationComponent) notification!: NotificationComponent;
+
+  // Confirmation dialog properties
+  showConfirmDialog = false;
+  confirmDialogTitle = '';
+  confirmDialogMessage = '';
+  confirmDialogItemName = '';
+  pendingDeleteAction: (() => void) | null = null;
 
   // Data properties
   positions: Position[] = [];
@@ -108,6 +122,33 @@ export class Team implements OnInit {
     this.loadAllData();
   }
 
+  // Confirmation dialog helper methods
+  showDeleteConfirmation(
+    title: string,
+    message: string,
+    itemName: string,
+    deleteAction: () => void
+  ): void {
+    this.confirmDialogTitle = title;
+    this.confirmDialogMessage = message;
+    this.confirmDialogItemName = itemName;
+    this.pendingDeleteAction = deleteAction;
+    this.showConfirmDialog = true;
+  }
+
+  onConfirmDelete(): void {
+    if (this.pendingDeleteAction) {
+      this.pendingDeleteAction();
+      this.pendingDeleteAction = null;
+    }
+    this.showConfirmDialog = false;
+  }
+
+  onCancelDelete(): void {
+    this.pendingDeleteAction = null;
+    this.showConfirmDialog = false;
+  }
+
   loadAllData(): void {
     this.loadAllPositions();
     this.loadAllMembers();
@@ -173,6 +214,18 @@ export class Team implements OnInit {
   }
 
   deletePosition(id: number): void {
+    const position = this.positions.find((p) => p.id === id);
+    const positionName = position ? position.name : 'this position';
+
+    this.showDeleteConfirmation(
+      'Delete Position',
+      'Are you sure you want to delete',
+      positionName,
+      () => this.performDeletePosition(id)
+    );
+  }
+
+  private performDeletePosition(id: number): void {
     this.positionService.deletePosition(id).subscribe({
       next: () => {
         this.loadAllPositions();
@@ -262,6 +315,15 @@ export class Team implements OnInit {
   }
 
   deleteTeam(id: number): void {
+    const team = this.teams.find((t) => t.id === id);
+    const teamName = team ? team.name : 'this team';
+
+    this.showDeleteConfirmation('Delete Team', 'Are you sure you want to delete', teamName, () =>
+      this.performDeleteTeam(id)
+    );
+  }
+
+  private performDeleteTeam(id: number): void {
     this.teamService.deleteTeam(id).subscribe({
       next: () => {
         this.loadAllTeams();
@@ -453,6 +515,18 @@ export class Team implements OnInit {
   }
 
   deleteMember(id: number): void {
+    const member = this.members.find((m) => m.id === id);
+    const memberName = member ? member.name : 'this member';
+
+    this.showDeleteConfirmation(
+      'Delete Member',
+      'Are you sure you want to delete',
+      memberName,
+      () => this.performDeleteMember(id)
+    );
+  }
+
+  private performDeleteMember(id: number): void {
     this.memberService.deleteMember(id).subscribe({
       next: () => {
         this.notification.trigger('Member Deleted Successfully', 'success');

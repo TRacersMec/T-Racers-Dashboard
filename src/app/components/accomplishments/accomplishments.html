@@ -182,4 +182,16 @@
     (error)="onOperationError($event)"
   ></app-new-accomplishment>
   }
+
+  <!-- Confirmation Dialog -->
+  <app-confirmation-dialog
+    [isVisible]="showConfirmDialog()"
+    [title]="confirmDialogTitle()"
+    [message]="confirmDialogMessage()"
+    [itemName]="confirmDialogItemName()"
+    [confirmText]="'Delete'"
+    [cancelText]="'Cancel'"
+    (confirmed)="onConfirmDelete()"
+    (cancelled)="onCancelDelete()"
+  ></app-confirmation-dialog>
 </div>

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule, DatePipe } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { NotificationComponent } from '../shared/notification';
+import { ConfirmationDialogComponent } from '../shared/confirmation-dialog';
 import { NewAccomplishmentComponent } from './new-accomplishment/new-accomplishment';
 
 export interface Accomplishment {
@@ -18,7 +19,13 @@ export interface Accomplishment {
 
 @Component({
   selector: 'app-accomplishments',
-  imports: [CommonModule, DatePipe, NotificationComponent, NewAccomplishmentComponent],
+  imports: [
+    CommonModule,
+    DatePipe,
+    NotificationComponent,
+    NewAccomplishmentComponent,
+    ConfirmationDialogComponent,
+  ],
   templateUrl: './accomplishments.html',
   styleUrl: './accomplishments.css',
 })
@@ -28,6 +35,13 @@ export class Accomplishments {
   modalMode = signal<'add' | 'edit'>('add');
   selectedAccomplishment = signal<Accomplishment | null>(null);
 
+  // Confirmation dialog properties
+  showConfirmDialog = signal(false);
+  confirmDialogTitle = signal('');
+  confirmDialogMessage = signal('');
+  confirmDialogItemName = signal('');
+  pendingDeleteAction: (() => void) | null = null;
+
   accomplishmentsData = signal<Accomplishment[]>([]);
   http = inject(HttpClient);
   @ViewChild(NotificationComponent) notifications!: NotificationComponent;
@@ -35,6 +49,33 @@ export class Accomplishments {
   ngOnInit(): void {
     this.isLoading.set(true);
     this.getAccomplishments();
+  }
+
+  // Confirmation dialog helper methods
+  showDeleteConfirmation(
+    title: string,
+    message: string,
+    itemName: string,
+    deleteAction: () => void
+  ): void {
+    this.confirmDialogTitle.set(title);
+    this.confirmDialogMessage.set(message);
+    this.confirmDialogItemName.set(itemName);
+    this.pendingDeleteAction = deleteAction;
+    this.showConfirmDialog.set(true);
+  }
+
+  onConfirmDelete(): void {
+    if (this.pendingDeleteAction) {
+      this.pendingDeleteAction();
+      this.pendingDeleteAction = null;
+    }
+    this.showConfirmDialog.set(false);
+  }
+
+  onCancelDelete(): void {
+    this.pendingDeleteAction = null;
+    this.showConfirmDialog.set(false);
   }
 
   getAccomplishments() {
@@ -52,6 +93,18 @@ export class Accomplishments {
   }
 
   deleteAccomplishment(id: number) {
+    const accomplishment = this.accomplishmentsData().find((a) => a.id === id);
+    const accomplishmentName = accomplishment ? accomplishment.name : 'this accomplishment';
+
+    this.showDeleteConfirmation(
+      'Delete Accomplishment',
+      'Are you sure you want to delete',
+      accomplishmentName,
+      () => this.performDeleteAccomplishment(id)
+    );
+  }
+
+  private performDeleteAccomplishment(id: number): void {
     this.http.delete(`${environment.apiUrl}/Accomplishment/${id}`).subscribe({
       next: () => {
         this.isLoading.set(true);
