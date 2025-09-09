@@ -68,8 +68,12 @@ export class NewSponsorComponent implements OnInit {
 
     if (this.fileUploaded) {
       updatedFormData.append('logoImage', this.fileUploaded);
-    } else {
+    } else if (this.sponsorData()) {
       updatedFormData.append('logoImage', this.sponsorData()!.logoImage);
+    } else {
+      this.error.emit('The Image is required');
+      this.isLoading.set(false);
+      return;
     }
 
     if (this.mode() == 'add') {

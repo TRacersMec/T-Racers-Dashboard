@@ -310,7 +310,7 @@ export class Team implements OnInit {
   }
 
   createMember(): void {
-    if (!this.selectedMemberFile) {
+    if (!this.selectedMemberFile && !this.editingMember) {
       this.notification.trigger('Please select an image file', 'error');
       return;
     }
@@ -325,7 +325,11 @@ export class Team implements OnInit {
     formData.append('name', this.newMember.name);
     formData.append('email', this.newMember.email);
     formData.append('linkedInURL', this.newMember.linkedInURL);
-    formData.append('image', this.selectedMemberFile);
+    if (this.selectedMemberFile) {
+      formData.append('image', this.selectedMemberFile);
+    } else if (this.editingMember) {
+      formData.append('image', this.editingMember.image);
+    }
 
     // Convert string values from select elements to numbers and handle null values
     const teamId =
@@ -355,10 +359,6 @@ export class Team implements OnInit {
     }
     if (positionId) {
       formData.append('positionId', positionId.toString());
-    }
-
-    for (const [k, v] of formData.entries()) {
-      console.log(k, v);
     }
 
     if (this.editingMember) {

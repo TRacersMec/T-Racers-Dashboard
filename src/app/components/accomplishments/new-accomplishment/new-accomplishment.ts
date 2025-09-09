@@ -80,6 +80,8 @@ export class NewAccomplishmentComponent implements OnInit {
 
     if (this.fileUploaded) {
       updatedFormData.append('image', this.fileUploaded);
+    } else {
+      updatedFormData.append('image', this.accomplishmentData()?.image!);
     }
 
     if (this.mode() == 'add') {

@@ -5,10 +5,11 @@ import { Organization } from './components/organization/organization';
 import { Accomplishments } from './components/accomplishments/accomplishments';
 import { Team } from './components/team/team';
 import { Sponsor } from './components/sponsor/sponsor';
+import { AuthGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
   {
-    path: 's',
+    path: 'sign-in',
     component: SignIn,
   },
   {
@@ -18,18 +19,22 @@ export const routes: Routes = [
       {
         path: '',
         component: Organization,
+        canActivate: [AuthGuard],
       },
       {
         path: 'accomplishments',
         component: Accomplishments,
+        canActivate: [AuthGuard],
       },
       {
         path: 'team',
         component: Team,
+        canActivate: [AuthGuard],
       },
       {
         path: 'sponsor',
         component: Sponsor,
+        canActivate: [AuthGuard],
       },
     ],
   },
