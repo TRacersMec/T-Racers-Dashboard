@@ -34,9 +34,10 @@
           />
           <button
             (click)="createPosition()"
-            class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-md transition-colors"
+            [disabled]="positionSaving"
+            class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {{ editingPosition ? 'Update' : 'Create' }}
+            {{ positionSaving ? 'Saving...' : editingPosition ? 'Update' : 'Create' }}
           </button>
         </div>
       </div>
@@ -179,10 +180,10 @@
 
           <button
             type="submit"
-            [disabled]="teamForm.invalid"
-            class="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-6 py-2 rounded-md transition-colors"
+            [disabled]="teamForm.invalid || teamSaving"
+            class="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-2 rounded-md transition-colors"
           >
-            {{ editingTeam ? 'Update' : 'Create' }} Team
+            {{ teamSaving ? 'Saving...' : (editingTeam ? 'Update' : 'Create') + ' Team' }}
           </button>
         </form>
       </div>
@@ -474,13 +475,15 @@
         <div class="flex gap-4 mt-6">
           <button
             (click)="createMember()"
-            class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-md transition-colors"
+            [disabled]="memberSaving"
+            class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {{ editingMember ? 'Update' : 'Create' }} Member
+            {{ memberSaving ? 'Saving...' : (editingMember ? 'Update' : 'Create') + ' Member' }}
           </button>
           <button
             (click)="resetMemberForm()"
-            class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md transition-colors"
+            [disabled]="memberSaving"
+            class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Reset
           </button>

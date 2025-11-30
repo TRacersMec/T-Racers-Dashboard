@@ -55,6 +55,11 @@ export class Team implements OnInit {
   teamsLoading = true;
   membersLoading = true;
 
+  // Saving states (for create/update operations)
+  positionSaving = false;
+  teamSaving = false;
+  memberSaving = false;
+
   // Form properties
   newPosition: CreatePositionDto = { name: '' };
   newTeam: CreateTeamDto = { name: '', description: '', headId: null, priority: 0 };
@@ -176,11 +181,14 @@ export class Team implements OnInit {
       return;
     }
 
+    this.positionSaving = true;
+
     if (this.editingPosition) {
       this.positionService
         .updatePosition(this.editingPosition.id, { name: this.newPosition.name })
         .subscribe({
           next: (res) => {
+            this.positionSaving = false;
             this.notification.trigger('Position Updated Successfully!', 'success');
             this.resetPositionForm();
             this.showPositionForm = false;
@@ -189,18 +197,21 @@ export class Team implements OnInit {
             this.loadAllMembers();
           },
           error: (error) => {
+            this.positionSaving = false;
             this.notification.trigger('Failed to Update Position', 'error');
           },
         });
     } else {
       this.positionService.createPosition(this.newPosition).subscribe({
         next: (res) => {
+          this.positionSaving = false;
           this.notification.trigger('Position created successfully!', 'success');
           this.resetPositionForm();
           this.showPositionForm = false;
           this.loadAllPositions();
         },
         error: (error) => {
+          this.positionSaving = false;
           this.notification.trigger('Failed to create position', 'error');
         },
       });
@@ -264,9 +275,12 @@ export class Team implements OnInit {
         priority: formValue.priority,
       };
 
+      this.teamSaving = true;
+
       if (this.editingTeam) {
         this.teamService.updateTeam(this.editingTeam.id, teamData).subscribe({
           next: (res) => {
+            this.teamSaving = false;
             this.notification.trigger('Team Updated Successfully!', 'success');
             this.resetTeamForm();
             this.showTeamForm = false;
@@ -275,12 +289,14 @@ export class Team implements OnInit {
             this.loadAllMembers();
           },
           error: (error) => {
+            this.teamSaving = false;
             this.notification.trigger('Failed to Update Team', 'error');
           },
         });
       } else {
         this.teamService.createTeam(teamData).subscribe({
           next: (res) => {
+            this.teamSaving = false;
             this.notification.trigger('Team created successfully!', 'success');
             this.resetTeamForm();
             this.showTeamForm = false;
@@ -288,6 +304,7 @@ export class Team implements OnInit {
             this.loadAllMembers();
           },
           error: (error) => {
+            this.teamSaving = false;
             this.notification.trigger('Failed to create Team', 'error');
           },
         });
@@ -423,10 +440,13 @@ export class Team implements OnInit {
       formData.append('positionId', positionId.toString());
     }
 
+    this.memberSaving = true;
+
     if (this.editingMember) {
       // Call the service to update member
       this.memberService.updateMember(this.editingMember.id, formData as any).subscribe({
         next: (member) => {
+          this.memberSaving = false;
           this.notification.trigger('Member Updated successfully!', 'success');
           this.editingMember = null;
           this.loadAllMembers();
@@ -435,6 +455,7 @@ export class Team implements OnInit {
           this.showMemberForm = false;
         },
         error: (error) => {
+          this.memberSaving = false;
           console.error('Error creating member:', error);
           this.notification.trigger('Failed to update member. Please try again.', 'error');
         },
@@ -443,6 +464,7 @@ export class Team implements OnInit {
       // Call the service to create member
       this.memberService.createMember(formData as any).subscribe({
         next: (member) => {
+          this.memberSaving = false;
           this.notification.trigger('Member created successfully!', 'success');
           this.loadAllMembers();
           this.loadAllTeams();
@@ -450,6 +472,7 @@ export class Team implements OnInit {
           this.showMemberForm = false;
         },
         error: (error) => {
+          this.memberSaving = false;
           console.error('Error creating member:', error);
           this.notification.trigger('Failed to create member. Please try again.', 'error');
         },
@@ -484,7 +507,6 @@ export class Team implements OnInit {
   }
 
   editMember(member: Member): void {
-    console.log(member);
     this.editingMember = member;
     this.showMemberForm = true;
 
