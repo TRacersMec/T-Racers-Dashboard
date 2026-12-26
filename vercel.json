@@ -27,8 +27,8 @@
     }
   ],
 
-  "rewrites": [
+    "rewrites": [
     { "source": "/api/(.*)", "destination": "https://tracers.runasp.net/api/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
